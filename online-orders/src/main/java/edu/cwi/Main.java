@@ -1,27 +1,61 @@
 package edu.cwi;
 
-import edu.cwi.data.MyBatisConfiguration;
-import org.apache.ibatis.session.SqlSession;
+import static io.javalin.apibuilder.ApiBuilder.*;
+
+import io.javalin.Javalin;
+import io.javalin.http.UnauthorizedResponse;
+import io.javalin.rendering.template.JavalinJte;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("Testing database connection...");
+        var app = Javalin.create(config -> {
 
-        try (SqlSession session =
-                MyBatisConfiguration.getSqlSessionFactory().openSession()) {
+            // Configure JTE
+            config.fileRenderer(new JavalinJte());
 
-            String database = session.getConnection()
-                .getCatalog();
+            // Check user roles before accessing protected routes
+            config.routes.beforeMatched(ctx -> {
 
-            System.out.println("Connected successfully!");
-            System.out.println("Database: " + database);
+                if (ctx.routeRoles().isEmpty()) {
+                    return;
+                }
 
-        } catch (Exception e) {
+                String role = ctx.cookieStore().get("user-role");
 
-            System.out.println("Database connection failed!");
-            e.printStackTrace();
-        }
+                if (role == null) {
+                    throw new UnauthorizedResponse();
+                }
+
+                AppRole appRole;
+
+                try {
+                    appRole = AppRole.valueOf(role);
+                }
+                catch (IllegalArgumentException e) {
+                    throw new UnauthorizedResponse();
+                }
+
+                if (!ctx.routeRoles().contains(appRole)) {
+                    throw new UnauthorizedResponse();
+                }
+            });
+
+            config.routes.apiBuilder(() -> {
+
+                // Default page
+                get("/", ctx -> ctx.redirect("/login.html"));
+
+                // Public registration and login routes
+                post("/register", UsersController::create);
+
+                post("/login", AuthController::authenticate);
+
+                post("/logout", AuthController::logout);
+
+            });
+
+        }).start(7070);
     }
 }

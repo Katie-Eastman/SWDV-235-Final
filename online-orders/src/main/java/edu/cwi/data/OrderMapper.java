@@ -1,5 +1,24 @@
 package edu.cwi.data;
 
-public class OrderMapper {
-    
+import org.apache.ibatis.annotations.*;
+import java.util.List;
+
+public interface OrderMapper {
+
+    @Select("SELECT order_id AS id, user_id, order_date, total_amount " +
+            "FROM orders WHERE user_id = #{userId}")
+    List<Order> getUserOrders(int userId);
+
+
+    @Select("SELECT order_id AS id, user_id, order_date, total_amount " +
+            "FROM orders WHERE order_id = #{id}")
+    Order getOrder(int id);
+
+
+    @Insert("INSERT INTO orders (user_id, total_amount) " +
+            "VALUES (#{userId}, #{totalAmount})")
+    @Options(useGeneratedKeys = true, keyProperty = "id",
+             keyColumn = "order_id")
+    int insert(Order order);
+
 }

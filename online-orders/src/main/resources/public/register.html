@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Orders - Registration</title>
+</head>
+<body>
+
+    <h1>Online Orders</h1>
+    <h2>Create an Account</h2>
+
+    <form id="registerForm">
+
+        <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="email">Email:</label>
+            <input type="email" id="email" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="firstName">First Name:</label>
+            <input type="text" id="firstName" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="lastName">Last Name:</label>
+            <input type="text" id="lastName" required>
+        </div>
+
+        <br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p>Already have an account?
+        <a href="/login.html">Login here</a>
+    </p>
+
+    <script>
+
+        document.getElementById("registerForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const user = {
+                username: document.getElementById("username").value,
+                password: document.getElementById("password").value,
+                email: document.getElementById("email").value,
+                firstName: document.getElementById("firstName").value,
+                lastName: document.getElementById("lastName").value
+            };
+
+            try {
+
+                const response = await fetch("/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(user)
+                });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                }
+                else {
+                    document.getElementById("message").textContent =
+                        "Registration failed. Please try again.";
+                }
+
+            }
+            catch (error) {
+
+                document.getElementById("message").textContent =
+                    "Something went wrong. Please try again.";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

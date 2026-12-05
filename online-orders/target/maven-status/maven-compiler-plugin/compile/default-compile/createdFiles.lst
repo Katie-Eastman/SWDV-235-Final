@@ -1,10 +1,12 @@
 edu/cwi/data/Order.class
-edu/cwi/data/OrderMapper.class
 edu/cwi/data/UserMapper.class
 edu/cwi/Main.class
 edu/cwi/data/OrderItem.class
 edu/cwi/data/User.class
 edu/cwi/data/OrderItemMapper.class
-edu/cwi/UsersController.class
 edu/cwi/data/MyBatisConfiguration.class
+edu/cwi/AppRole.class
 edu/cwi/OrdersController.class
+edu/cwi/data/OrderMapper.class
+edu/cwi/UsersController.class
+edu/cwi/AuthController.class

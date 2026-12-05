@@ -15,6 +15,9 @@ public class Main {
             // Configure JTE
             config.fileRenderer(new JavalinJte());
 
+            //Configure static HTML files
+            config.staticFiles.add("/public");
+
             // Check user roles before accessing protected routes
             config.routes.beforeMatched(ctx -> {
 

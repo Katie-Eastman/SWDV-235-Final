@@ -1,4 +1,3 @@
-
 package edu.cwi.data;
 
 import org.apache.ibatis.annotations.*;

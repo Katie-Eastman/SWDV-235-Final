@@ -58,6 +58,12 @@ public class Main {
                 }
             });
 
+            config.routes.exception(
+                io.javalin.http.UnauthorizedResponse.class,
+                (e, ctx) -> ctx.redirect("/unauthorized.html")
+            );
+
+            
             config.routes.apiBuilder(() -> {
 
                 OrdersController ordersController = new OrdersController();
@@ -65,18 +71,34 @@ public class Main {
                 // Default page
                 get("/", ctx -> ctx.redirect("/login.html"));
 
-                // Public registration and login routes
+                // Registration and login
                 post("/register", UsersController::create);
-
                 post("/login", AuthController::authenticate);
-
                 post("/logout", AuthController::logout);
 
-                // Protected order routes
+                // List all orders
                 get("/orders", ordersController::getAll,
                     AppRole.CUSTOMER, AppRole.ADMIN);
 
+                // Create an order
+                post("/orders", ordersController::create,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // View an individual order
+                get("/orders/{id}", ctx ->
+                    ordersController.getOne(ctx, ctx.pathParam("id")),
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // Add an item to an order
+                post("/orders/{id}/items", ordersController::createOrderItem,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // Delete an order item
+                delete("/orders/items/{id}", ordersController::deleteOrderItem,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
             });
+
 
         }).start(7070);
     }

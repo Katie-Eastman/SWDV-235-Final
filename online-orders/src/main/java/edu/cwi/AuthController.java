@@ -13,7 +13,9 @@ public class AuthController {
         String username = ctx.formParam("username");
         String password = ctx.formParam("password");
 
-        User user = usersController.authenticateUser(ctx, username, password);
+        User user = usersController.authenticateUser(
+            ctx, username, password
+        );
 
         if (user != null) {
 
@@ -21,20 +23,21 @@ public class AuthController {
             ctx.cookieStore().set("user-role", user.getRole());
 
             ctx.redirect("/orders");
-        }
-        else {
+
+        } else {
 
             ctx.cookieStore().clear();
 
-            ctx.redirect("/unauthorized.html");
+            throw new io.javalin.http.UnauthorizedResponse();
         }
     }
 
-
+    // Log out user
     public static void logout(Context ctx) {
 
         ctx.cookieStore().clear();
 
         ctx.redirect("/");
     }
+
 }

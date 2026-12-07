@@ -2,9 +2,15 @@ package edu.cwi;
 
 import static io.javalin.apibuilder.ApiBuilder.*;
 
-import io.javalin.Javalin;
-import io.javalin.http.UnauthorizedResponse;
+import io.javalin.Javalin; 
+import io.javalin.http.UnauthorizedResponse; 
 import io.javalin.rendering.template.JavalinJte;
+
+import gg.jte.ContentType; 
+import gg.jte.TemplateEngine; 
+import gg.jte.resolve.DirectoryCodeResolver;
+
+import java.io.File;
 
 public class Main {
 
@@ -13,9 +19,16 @@ public class Main {
         var app = Javalin.create(config -> {
 
             // Configure JTE
-            config.fileRenderer(new JavalinJte());
+            config.fileRenderer(new JavalinJte(
+                TemplateEngine.create(
+                    new DirectoryCodeResolver(
+                        new File("online-orders/src/main/resources/templates").toPath()
+                    ),
+                    ContentType.Html
+                )
+            ));
 
-            //Configure static HTML files
+            // Configure static HTML files
             config.staticFiles.add("/public");
 
             // Check user roles before accessing protected routes
@@ -47,6 +60,8 @@ public class Main {
 
             config.routes.apiBuilder(() -> {
 
+                OrdersController ordersController = new OrdersController();
+
                 // Default page
                 get("/", ctx -> ctx.redirect("/login.html"));
 
@@ -57,8 +72,13 @@ public class Main {
 
                 post("/logout", AuthController::logout);
 
+                // Protected order routes
+                get("/orders", ordersController::getAll,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
             });
 
         }).start(7070);
     }
+
 }

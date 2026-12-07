@@ -2,9 +2,15 @@ package edu.cwi;
 
 import static io.javalin.apibuilder.ApiBuilder.*;
 
-import io.javalin.Javalin;
-import io.javalin.http.UnauthorizedResponse;
+import io.javalin.Javalin; 
+import io.javalin.http.UnauthorizedResponse; 
 import io.javalin.rendering.template.JavalinJte;
+
+import gg.jte.ContentType; 
+import gg.jte.TemplateEngine; 
+import gg.jte.resolve.DirectoryCodeResolver;
+
+import java.io.File;
 
 public class Main {
 
@@ -13,9 +19,16 @@ public class Main {
         var app = Javalin.create(config -> {
 
             // Configure JTE
-            config.fileRenderer(new JavalinJte());
+            config.fileRenderer(new JavalinJte(
+                TemplateEngine.create(
+                    new DirectoryCodeResolver(
+                        new File("online-orders/src/main/resources/templates").toPath()
+                    ),
+                    ContentType.Html
+                )
+            ));
 
-            //Configure static HTML files
+            // Configure static HTML files
             config.staticFiles.add("/public");
 
             // Check user roles before accessing protected routes
@@ -45,20 +58,49 @@ public class Main {
                 }
             });
 
+            config.routes.exception(
+                io.javalin.http.UnauthorizedResponse.class,
+                (e, ctx) -> ctx.redirect("/unauthorized.html")
+            );
+
+            
             config.routes.apiBuilder(() -> {
+
+                OrdersController ordersController = new OrdersController();
 
                 // Default page
                 get("/", ctx -> ctx.redirect("/login.html"));
 
-                // Public registration and login routes
+                // Registration and login
                 post("/register", UsersController::create);
-
                 post("/login", AuthController::authenticate);
-
                 post("/logout", AuthController::logout);
+
+                // List all orders
+                get("/orders", ordersController::getAll,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // Create an order
+                post("/orders", ordersController::create,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // View an individual order
+                get("/orders/{id}", ctx ->
+                    ordersController.getOne(ctx, ctx.pathParam("id")),
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // Add an item to an order
+                post("/orders/{id}/items", ordersController::createOrderItem,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
+
+                // Delete an order item
+                delete("/orders/items/{id}", ordersController::deleteOrderItem,
+                    AppRole.CUSTOMER, AppRole.ADMIN);
 
             });
 
+
         }).start(7070);
     }
+
 }
